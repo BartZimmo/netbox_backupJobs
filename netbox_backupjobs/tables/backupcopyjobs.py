@@ -83,6 +83,9 @@ class BackupCopyJobTable(NetBoxTable):
     enable_gfs = columns.ChoiceFieldColumn(
         verbose_name=_('GFS'),
     )
+    read_entire_restore_point_from_source = columns.ChoiceFieldColumn(
+        verbose_name=_('Read Entire Restore Point From Source'),
+    )
     weekly_enabled = columns.ChoiceFieldColumn(
         verbose_name=_('GFS Weekly Schedule'),
     )
@@ -116,25 +119,25 @@ class BackupCopyJobTable(NetBoxTable):
         verbose_name=_('Transfer Window'),
     )
     transfer_window_monday_schema = tables.Column(
-        verbose_name=_('Monday Schema'),
+        verbose_name=_('Transfer Window: Monday'),
     )
     transfer_window_tuesday_schema = tables.Column(
-        verbose_name=_('Tuesday Schema'),
+        verbose_name=_('Transfer Window: Tuesday'),
     )
     transfer_window_wednesday_schema = tables.Column(
-        verbose_name=_('Wednesday Schema'),
+        verbose_name=_('Transfer Window: Wednesday'),
     )
     transfer_window_thursday_schema = tables.Column(
-        verbose_name=_('Thursday Schema'),
+        verbose_name=_('Transfer Window: Thursday'),
     )
     transfer_window_friday_schema = tables.Column(
-        verbose_name=_('Friday Schema'),
+        verbose_name=_('Transfer Window: Friday'),
     )
     transfer_window_saturday_schema = tables.Column(
-        verbose_name=_('Saturday Schema'),
+        verbose_name=_('Transfer Window: Saturday'),
     )
     transfer_window_sunday_schema = tables.Column(
-        verbose_name=_('Sunday Schema'),
+        verbose_name=_('Transfer Window: Sunday'),
     )
 
     # Schedule options (used when mode is periodic)
@@ -186,31 +189,34 @@ class BackupCopyJobTable(NetBoxTable):
         verbose_name=_('Hour Offset (min)'),
     )
     schedule_periodically_monday_schema = tables.Column(
-        verbose_name=_('Monday Schema'),
+        verbose_name=_('Periodic Schedule: Monday'),
     )
     schedule_periodically_tuesday_schema = tables.Column(
-        verbose_name=_('Tuesday Schema'),
+        verbose_name=_('Periodic Schedule: Tuesday'),
     )
     schedule_periodically_wednesday_schema = tables.Column(
-        verbose_name=_('Wednesday Schema'),
+        verbose_name=_('Periodic Schedule: Wednesday'),
     )
     schedule_periodically_thursday_schema = tables.Column(
-        verbose_name=_('Thursday Schema'),
+        verbose_name=_('Periodic Schedule: Thursday'),
     )
     schedule_periodically_friday_schema = tables.Column(
-        verbose_name=_('Friday Schema'),
+        verbose_name=_('Periodic Schedule: Friday'),
     )
     schedule_periodically_saturday_schema = tables.Column(
-        verbose_name=_('Saturday Schema'),
+        verbose_name=_('Periodic Schedule: Saturday'),
     )
     schedule_periodically_sunday_schema = tables.Column(
-        verbose_name=_('Sunday Schema'),
+        verbose_name=_('Periodic Schedule: Sunday'),
     )
     after_job_enabled = columns.ChoiceFieldColumn(
         verbose_name=_('After Job Enabled'),
     )
     after_job_name = tables.Column(
         verbose_name=_('After Job Name'),
+    )
+    tags = columns.TagColumn(
+        url_name='plugins:netbox_backupjobs:backupcopyjob_list',
     )
 
     def render_backup_server_name(self, value, record):
@@ -447,7 +453,7 @@ class BackupCopyJobTable(NetBoxTable):
             'retain_days_to_keep', 'target', 'backup_jobs',
             'enable_deduplication', 'storage_encryption_enabled', 'transaction_log_copy_enabled',
             'enable_deleted_vm_data_retention', 'retain_days_to_keep_deleted_vm_data',
-            'enable_gfs',
+            'enable_gfs', 'read_entire_restore_point_from_source',
             'weekly_enabled', 'weekly_keep_backups_for', 'weekly_keep_backups_on_day_of_week',
             'monthly_enabled', 'monthly_keep_backups_for', 'monthly_keep_backups_week_of_month',
             'yearly_enabled', 'yearly_keep_backups_for', 'yearly_keep_backups_on_month_of_year',

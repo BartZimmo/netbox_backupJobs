@@ -1,4 +1,3 @@
-from datetime import datetime, time
 from typing import TYPE_CHECKING, Annotated
 
 import strawberry
@@ -23,6 +22,7 @@ if TYPE_CHECKING:
         BackupCopyJobStorageEncryptionEnabledEnum,
         BackupCopyJobEnableDeletedVmDataRetentionEnum,
         BackupCopyJobGFSEnableEnum,
+        BackupCopyJobReadEntireRestorePointFromSourceEnum,
         BackupCopyJobGFSWeeklyEnabledEnum,
         BackupCopyJobGFSWeeklyDayEnum,
         BackupCopyJobGFSMonthlyEnabledEnum,
@@ -78,8 +78,8 @@ if TYPE_CHECKING:
 
 @strawberry_django.filter_type(BackupJob, lookups=True)
 class BackupJobFilter(NetBoxModelFilter):
-    name: StrFilterLookup[str] | None = strawberry_django.filter_field()
-    jobtype: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    name: StrFilterLookup | None = strawberry_django.filter_field()
+    jobtype: StrFilterLookup | None = strawberry_django.filter_field()
     platform: Annotated['BackupJobPlatformEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')] | None = (
         strawberry_django.filter_field()
     )
@@ -89,18 +89,18 @@ class BackupJobFilter(NetBoxModelFilter):
     virtual_machines: Annotated['VirtualMachineFilter', strawberry.lazy('virtualization.graphql.filters')] | None = (
         strawberry_django.filter_field()
     )
-    description: StrFilterLookup[str] | None = strawberry_django.filter_field()
-    job_creation_time: DatetimeFilterLookup[datetime] | None = strawberry_django.filter_field()
-    last_backup_end_time: DatetimeFilterLookup[datetime] | None = strawberry_django.filter_field()
+    description: StrFilterLookup | None = strawberry_django.filter_field()
+    job_creation_time: DatetimeFilterLookup | None = strawberry_django.filter_field()
+    last_backup_end_time: DatetimeFilterLookup | None = strawberry_django.filter_field()
     last_backup_result: Annotated['BackupJobResultEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')] | None = (
         strawberry_django.filter_field()
     )
-    backup_server_name: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    backup_server_name: StrFilterLookup | None = strawberry_django.filter_field()
     backup_server_ip: Annotated['IPAddressFilter', strawberry.lazy('ipam.graphql.filters')] | None = (
         strawberry_django.filter_field()
     )
     backup_server_ip_id: ID | None = strawberry_django.filter_field()
-    target: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    target: StrFilterLookup | None = strawberry_django.filter_field()
 
     # Advanced settings
     algorithm: Annotated['BackupJobAlgorithmEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')] | None = (
@@ -200,7 +200,7 @@ class BackupJobFilter(NetBoxModelFilter):
         'BackupJobGFSMonthOfYearEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
 
-    comments: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    comments: StrFilterLookup | None = strawberry_django.filter_field()
 
     # Schedule options
     run_automatically: Annotated[
@@ -209,7 +209,7 @@ class BackupJobFilter(NetBoxModelFilter):
     schedule_daily_enabled: Annotated[
         'BackupJobScheduleDailyEnabledEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
-    schedule_daily_time: TimeFilterLookup[time] | None = strawberry_django.filter_field()
+    schedule_daily_time: TimeFilterLookup | None = strawberry_django.filter_field()
     schedule_daily_kind: Annotated[
         'BackupJobScheduleDailyKindEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
@@ -219,7 +219,7 @@ class BackupJobFilter(NetBoxModelFilter):
     schedule_monthly_enabled: Annotated[
         'BackupJobScheduleMonthlyEnabledEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
-    schedule_monthly_time: TimeFilterLookup[time] | None = strawberry_django.filter_field()
+    schedule_monthly_time: TimeFilterLookup | None = strawberry_django.filter_field()
     schedule_monthly_day_number_in_month: Annotated[
         'BackupJobScheduleMonthlyDayNumberInMonthEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
@@ -227,7 +227,7 @@ class BackupJobFilter(NetBoxModelFilter):
         'BackupJobScheduleMonthlyDayOfWeekEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
     # Note: values are '1'-'31' plus 'last'; can't be a GraphQL enum since enum values may not start with a digit.
-    schedule_monthly_day_of_month: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    schedule_monthly_day_of_month: StrFilterLookup | None = strawberry_django.filter_field()
     schedule_monthly_months: Annotated['StringArrayLookup', strawberry.lazy('netbox.graphql.filter_lookups')] | None = (
         strawberry_django.filter_field()
     )
@@ -275,11 +275,33 @@ class BackupJobFilter(NetBoxModelFilter):
     )
     after_job_name_id: ID | None = strawberry_django.filter_field()
 
+    # Health check settings
+    perform_health_check: Annotated[
+        'BackupJobPerformHealthCheckEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
+    ] | None = strawberry_django.filter_field()
+    health_check_kind: Annotated[
+        'BackupJobHealthCheckKindEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
+    ] | None = strawberry_django.filter_field()
+    health_check_weekly_time: TimeFilterLookup | None = strawberry_django.filter_field()
+    health_check_weekly_days: Annotated['StringArrayLookup', strawberry.lazy('netbox.graphql.filter_lookups')] | None = (
+        strawberry_django.filter_field()
+    )
+    health_check_monthly_time: TimeFilterLookup | None = strawberry_django.filter_field()
+    health_check_monthly_day_number_in_month: Annotated[
+        'BackupJobHealthCheckMonthlyDayNumberInMonthEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
+    ] | None = strawberry_django.filter_field()
+    health_check_monthly_day_of_week: Annotated[
+        'BackupJobHealthCheckMonthlyDayOfWeekEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
+    ] | None = strawberry_django.filter_field()
+    health_check_monthly_months: Annotated['StringArrayLookup', strawberry.lazy('netbox.graphql.filter_lookups')] | None = (
+        strawberry_django.filter_field()
+    )
+
 
 @strawberry_django.filter_type(BackupCopyJob, lookups=True)
 class BackupCopyJobFilter(NetBoxModelFilter):
-    name: StrFilterLookup[str] | None = strawberry_django.filter_field()
-    jobtype: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    name: StrFilterLookup | None = strawberry_django.filter_field()
+    jobtype: StrFilterLookup | None = strawberry_django.filter_field()
     status: Annotated['BackupCopyJobStatusEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')] | None = (
         strawberry_django.filter_field()
     )
@@ -289,12 +311,12 @@ class BackupCopyJobFilter(NetBoxModelFilter):
     data_transfer_mode: Annotated[
         'BackupCopyJobDataTransferModeEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
-    description: StrFilterLookup[str] | None = strawberry_django.filter_field()
-    job_creation_time: DatetimeFilterLookup[datetime] | None = strawberry_django.filter_field()
+    description: StrFilterLookup | None = strawberry_django.filter_field()
+    job_creation_time: DatetimeFilterLookup | None = strawberry_django.filter_field()
     last_backup_result: Annotated[
         'BackupCopyJobResultEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
-    backup_server_name: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    backup_server_name: StrFilterLookup | None = strawberry_django.filter_field()
     backup_server_ip: Annotated['IPAddressFilter', strawberry.lazy('ipam.graphql.filters')] | None = (
         strawberry_django.filter_field()
     )
@@ -302,7 +324,7 @@ class BackupCopyJobFilter(NetBoxModelFilter):
     retain_days_to_keep: Annotated['IntegerLookup', strawberry.lazy('netbox.graphql.filter_lookups')] | None = (
         strawberry_django.filter_field()
     )
-    target: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    target: StrFilterLookup | None = strawberry_django.filter_field()
     backup_jobs: Annotated['BackupJobFilter', strawberry.lazy('netbox_backupjobs.graphql.filters')] | None = (
         strawberry_django.filter_field()
     )
@@ -328,6 +350,9 @@ class BackupCopyJobFilter(NetBoxModelFilter):
     enable_gfs: Annotated['BackupCopyJobGFSEnableEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')] | None = (
         strawberry_django.filter_field()
     )
+    read_entire_restore_point_from_source: Annotated[
+        'BackupCopyJobReadEntireRestorePointFromSourceEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
+    ] | None = strawberry_django.filter_field()
     weekly_enabled: Annotated[
         'BackupCopyJobGFSWeeklyEnabledEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
@@ -388,7 +413,7 @@ class BackupCopyJobFilter(NetBoxModelFilter):
     schedule_daily_enabled: Annotated[
         'BackupCopyJobScheduleDailyEnabledEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
-    schedule_daily_time: TimeFilterLookup[time] | None = strawberry_django.filter_field()
+    schedule_daily_time: TimeFilterLookup | None = strawberry_django.filter_field()
     schedule_daily_kind: Annotated[
         'BackupCopyJobScheduleDailyKindEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
@@ -398,7 +423,7 @@ class BackupCopyJobFilter(NetBoxModelFilter):
     schedule_monthly_enabled: Annotated[
         'BackupCopyJobScheduleMonthlyEnabledEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
-    schedule_monthly_time: TimeFilterLookup[time] | None = strawberry_django.filter_field()
+    schedule_monthly_time: TimeFilterLookup | None = strawberry_django.filter_field()
     schedule_monthly_day_number_in_month: Annotated[
         'BackupCopyJobScheduleMonthlyDayNumberInMonthEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
@@ -406,7 +431,7 @@ class BackupCopyJobFilter(NetBoxModelFilter):
         'BackupCopyJobScheduleMonthlyDayOfWeekEnum', strawberry.lazy('netbox_backupjobs.graphql.enums')
     ] | None = strawberry_django.filter_field()
     # Note: values are '1'-'31' plus 'last'; can't be a GraphQL enum since enum values may not start with a digit.
-    schedule_monthly_day_of_month: StrFilterLookup[str] | None = strawberry_django.filter_field()
+    schedule_monthly_day_of_month: StrFilterLookup | None = strawberry_django.filter_field()
     schedule_monthly_months: Annotated['StringArrayLookup', strawberry.lazy('netbox.graphql.filter_lookups')] | None = (
         strawberry_django.filter_field()
     )

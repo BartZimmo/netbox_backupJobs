@@ -249,6 +249,34 @@ class BackupJobTable(NetBoxTable):
         verbose_name=_('After Job Name'),
     )
 
+    # Health check settings
+    perform_health_check = columns.ChoiceFieldColumn(
+        verbose_name=_('Perform Health Check'),
+    )
+    health_check_kind = tables.Column(
+        verbose_name=_('Health Check Kind'),
+    )
+    health_check_weekly_time = tables.TimeColumn(
+        verbose_name=_('Health Check Weekly Time'),
+        format='H:i',
+    )
+    health_check_weekly_days = tables.Column(
+        verbose_name=_('Health Check Weekly Days'),
+    )
+    health_check_monthly_time = tables.TimeColumn(
+        verbose_name=_('Health Check Monthly Time'),
+        format='H:i',
+    )
+    health_check_monthly_day_number_in_month = tables.Column(
+        verbose_name=_('Health Check Monthly Day number of Month'),
+    )
+    health_check_monthly_day_of_week = tables.Column(
+        verbose_name=_('Health Check Monthly Day of Week'),
+    )
+    health_check_monthly_months = tables.Column(
+        verbose_name=_('Health Check Monthly Months'),
+    )
+
     comments = tables.Column(
         verbose_name=_('Comments'),
     )
@@ -287,19 +315,19 @@ class BackupJobTable(NetBoxTable):
 
     def render_synthetic_full_day_number_in_month(self, value, record):
         text = record.get_synthetic_full_day_number_in_month_display()
-        if self._both_disabled(record) or record.transform_to_synthetic_kind == 'daily':
+        if self._both_disabled(record) or record.transform_to_synthetic_kind == 'weekly':
             return format_html('<s>{}</s>', text)
         return text
 
     def render_synthetic_full_day_of_week(self, value, record):
         text = record.get_synthetic_full_day_of_week_display()
-        if self._both_disabled(record) or record.transform_to_synthetic_kind == 'daily':
+        if self._both_disabled(record) or record.transform_to_synthetic_kind == 'weekly':
             return format_html('<s>{}</s>', text)
         return text
 
     def render_transform_to_synthetic_monthly(self, value, record):
         text = record.get_transform_to_synthetic_monthly_display()
-        if self._both_disabled(record) or record.transform_to_synthetic_kind == 'daily':
+        if self._both_disabled(record) or record.transform_to_synthetic_kind == 'weekly':
             return format_html('<s>{}</s>', text)
         return text
 
@@ -320,19 +348,19 @@ class BackupJobTable(NetBoxTable):
 
     def render_full_backup_day_number_in_month(self, value, record):
         text = record.get_full_backup_day_number_in_month_display()
-        if self._full_backup_disabled(record) or record.full_backup_schedule_kind == 'daily':
+        if self._full_backup_disabled(record) or record.full_backup_schedule_kind == 'weekly':
             return format_html('<s>{}</s>', text)
         return text
 
     def render_full_backup_day_of_week(self, value, record):
         text = record.get_full_backup_day_of_week_display()
-        if self._full_backup_disabled(record) or record.full_backup_schedule_kind == 'daily':
+        if self._full_backup_disabled(record) or record.full_backup_schedule_kind == 'weekly':
             return format_html('<s>{}</s>', text)
         return text
 
     def render_full_backup_months(self, value, record):
         text = record.get_full_backup_months_display()
-        if self._full_backup_disabled(record) or record.full_backup_schedule_kind == 'daily':
+        if self._full_backup_disabled(record) or record.full_backup_schedule_kind == 'weekly':
             return format_html('<s>{}</s>', text)
         return text
 
@@ -506,6 +534,49 @@ class BackupJobTable(NetBoxTable):
             return format_html('<s>{}</s>', value)
         return format_html('<a href="{}">{}</a>', value.get_absolute_url(), value)
 
+    def _health_check_disabled(self, record):
+        return record.perform_health_check == 'false'
+
+    def render_health_check_kind(self, value, record):
+        text = record.get_health_check_kind_display()
+        if self._health_check_disabled(record):
+            return format_html('<s>{}</s>', text)
+        return text
+
+    def render_health_check_weekly_time(self, value, record):
+        if self._health_check_disabled(record) or record.health_check_kind == 'monthly':
+            return format_html('<s>{}</s>', value) if value else '—'
+        return value or '—'
+
+    def render_health_check_weekly_days(self, value, record):
+        text = record.get_health_check_weekly_days_display()
+        if self._health_check_disabled(record) or record.health_check_kind == 'monthly':
+            return format_html('<s>{}</s>', text)
+        return text
+
+    def render_health_check_monthly_time(self, value, record):
+        if self._health_check_disabled(record) or record.health_check_kind == 'weekly':
+            return format_html('<s>{}</s>', value) if value else '—'
+        return value or '—'
+
+    def render_health_check_monthly_day_number_in_month(self, value, record):
+        text = record.get_health_check_monthly_day_number_in_month_display()
+        if self._health_check_disabled(record) or record.health_check_kind == 'weekly':
+            return format_html('<s>{}</s>', text)
+        return text
+
+    def render_health_check_monthly_day_of_week(self, value, record):
+        text = record.get_health_check_monthly_day_of_week_display()
+        if self._health_check_disabled(record) or record.health_check_kind == 'weekly':
+            return format_html('<s>{}</s>', text)
+        return text
+
+    def render_health_check_monthly_months(self, value, record):
+        text = record.get_health_check_monthly_months_display()
+        if self._health_check_disabled(record) or record.health_check_kind == 'weekly':
+            return format_html('<s>{}</s>', text)
+        return text
+
     class Meta(NetBoxTable.Meta):
         model = BackupJob
         fields = (
@@ -514,17 +585,6 @@ class BackupJobTable(NetBoxTable):
             'algorithm', 'enable_deduplication', 'storage_encryption_enabled',
             'retain_days_to_keep', 'retain_cycles',
             'enable_deleted_vm_data_retention', 'retain_days_to_keep_deleted_vm_data',
-            'transform_full_to_synthetic', 'transform_to_synthetic_full',
-            'transform_to_synthetic_kind', 'transform_to_synthetic_days',
-            'synthetic_full_day_number_in_month', 'synthetic_full_day_of_week',
-            'transform_to_synthetic_monthly',
-            'enable_full_backup', 'full_backup_schedule_kind',
-            'full_backup_days', 'full_backup_day_number_in_month', 'full_backup_day_of_week',
-            'full_backup_months',
-            'enable_gfs',
-            'weekly_enabled', 'weekly_keep_backups_for', 'weekly_keep_backups_on_day_of_week',
-            'monthly_enabled', 'monthly_keep_backups_for', 'monthly_keep_backups_week_of_month',
-            'yearly_enabled', 'yearly_keep_backups_for', 'yearly_keep_backups_on_month_of_year',
             'run_automatically',
             'schedule_daily_enabled', 'schedule_daily_time', 'schedule_daily_kind', 'schedule_daily_days',
             'schedule_monthly_enabled', 'schedule_monthly_time', 'schedule_monthly_day_of_week',
@@ -536,6 +596,21 @@ class BackupJobTable(NetBoxTable):
             'schedule_periodically_friday_schema', 'schedule_periodically_saturday_schema',
             'schedule_periodically_sunday_schema',
             'after_job_enabled', 'after_job_name',
+            'perform_health_check', 'health_check_kind',
+            'health_check_weekly_time', 'health_check_weekly_days',
+            'health_check_monthly_time', 'health_check_monthly_day_number_in_month',
+            'health_check_monthly_day_of_week', 'health_check_monthly_months',
+            'transform_full_to_synthetic', 'transform_to_synthetic_full',
+            'transform_to_synthetic_kind', 'transform_to_synthetic_days',
+            'synthetic_full_day_number_in_month', 'synthetic_full_day_of_week',
+            'transform_to_synthetic_monthly',
+            'enable_full_backup', 'full_backup_schedule_kind',
+            'full_backup_days', 'full_backup_day_number_in_month', 'full_backup_day_of_week',
+            'full_backup_months',
+            'enable_gfs',
+            'weekly_enabled', 'weekly_keep_backups_for', 'weekly_keep_backups_on_day_of_week',
+            'monthly_enabled', 'monthly_keep_backups_for', 'monthly_keep_backups_week_of_month',
+            'yearly_enabled', 'yearly_keep_backups_for', 'yearly_keep_backups_on_month_of_year',
             'comments', 'tags', 'created', 'last_updated', 'actions',
         )
         default_columns = (

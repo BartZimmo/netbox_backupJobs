@@ -11,6 +11,7 @@ from netbox_backupjobs.choices import (
     BackupCopyJobStorageEncryptionEnabledChoices,
     BackupCopyJobEnableDeletedVmDataRetentionChoices,
     BackupCopyJobGFSEnableChoices,
+    BackupCopyJobReadEntireRestorePointFromSourceChoices,
     BackupCopyJobGFSWeeklyEnabledChoices,
     BackupCopyJobGFSWeeklyDayChoices,
     BackupCopyJobGFSMonthlyEnabledChoices,
@@ -58,6 +59,10 @@ from netbox_backupjobs.choices import (
     BackupJobPeriodicallyUnitChoices,
     BackupJobAfterJobEnabledChoices,
     BackupJobScheduleMonthlyDayNumberInMonthChoices,
+    BackupJobPerformHealthCheckChoices,
+    BackupJobHealthCheckKindChoices,
+    BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+    BackupJobHealthCheckMonthlyDayOfWeekChoices,
 )
 
 
@@ -97,6 +102,12 @@ BackupJobPeriodicallyEnabledEnum = strawberry.enum(BackupJobPeriodicallyEnabledC
 BackupJobPeriodicallyUnitEnum = strawberry.enum(BackupJobPeriodicallyUnitChoices.as_enum())
 BackupJobAfterJobEnabledEnum = strawberry.enum(BackupJobAfterJobEnabledChoices.as_enum())
 BackupJobScheduleMonthlyDayNumberInMonthEnum = strawberry.enum(BackupJobScheduleMonthlyDayNumberInMonthChoices.as_enum())
+BackupJobPerformHealthCheckEnum = strawberry.enum(BackupJobPerformHealthCheckChoices.as_enum())
+BackupJobHealthCheckKindEnum = strawberry.enum(BackupJobHealthCheckKindChoices.as_enum())
+BackupJobHealthCheckMonthlyDayNumberInMonthEnum = strawberry.enum(
+    BackupJobHealthCheckMonthlyDayNumberInMonthChoices.as_enum()
+)
+BackupJobHealthCheckMonthlyDayOfWeekEnum = strawberry.enum(BackupJobHealthCheckMonthlyDayOfWeekChoices.as_enum())
 
 BackupCopyJobStatusEnum = strawberry.enum(BackupCopyJobStatusChoices.as_enum())
 BackupCopyJobResultEnum = strawberry.enum(BackupCopyJobResultChoices.as_enum())
@@ -107,6 +118,9 @@ BackupCopyJobEnableDeletedVmDataRetentionEnum = strawberry.enum(
     BackupCopyJobEnableDeletedVmDataRetentionChoices.as_enum()
 )
 BackupCopyJobGFSEnableEnum = strawberry.enum(BackupCopyJobGFSEnableChoices.as_enum())
+BackupCopyJobReadEntireRestorePointFromSourceEnum = strawberry.enum(
+    BackupCopyJobReadEntireRestorePointFromSourceChoices.as_enum()
+)
 BackupCopyJobGFSWeeklyEnabledEnum = strawberry.enum(BackupCopyJobGFSWeeklyEnabledChoices.as_enum())
 BackupCopyJobGFSWeeklyDayEnum = strawberry.enum(BackupCopyJobGFSWeeklyDayChoices.as_enum())
 BackupCopyJobGFSMonthlyEnabledEnum = strawberry.enum(BackupCopyJobGFSMonthlyEnabledChoices.as_enum())

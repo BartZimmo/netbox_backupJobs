@@ -17,6 +17,7 @@ from ...choices import (
     BackupCopyJobStorageEncryptionEnabledChoices,
     BackupCopyJobEnableDeletedVmDataRetentionChoices,
     BackupCopyJobGFSEnableChoices,
+    BackupCopyJobReadEntireRestorePointFromSourceChoices,
     BackupCopyJobGFSWeeklyEnabledChoices,
     BackupCopyJobGFSWeeklyDayChoices,
     BackupCopyJobGFSMonthlyEnabledChoices,
@@ -148,6 +149,11 @@ class BackupCopyJobForm(NetBoxModelForm):
         choices=BackupCopyJobGFSEnableChoices,
         required=True,
         label=_('Enable GFS'),
+    )
+    read_entire_restore_point_from_source = forms.ChoiceField(
+        choices=BackupCopyJobReadEntireRestorePointFromSourceChoices,
+        required=True,
+        label=_('Read Entire Restore Point From Source'),
     )
     weekly_enabled = forms.ChoiceField(
         choices=BackupCopyJobGFSWeeklyEnabledChoices,
@@ -404,7 +410,7 @@ class BackupCopyJobForm(NetBoxModelForm):
             name=_('Advanced Settings'),
         ),
         FieldSet(
-            'enable_gfs',
+            'enable_gfs', 'read_entire_restore_point_from_source',
             'weekly_enabled', 'weekly_keep_backups_for', 'weekly_keep_backups_on_day_of_week',
             'monthly_enabled', 'monthly_keep_backups_for', 'monthly_keep_backups_week_of_month',
             'yearly_enabled', 'yearly_keep_backups_for', 'yearly_keep_backups_on_month_of_year',
@@ -441,7 +447,7 @@ class BackupCopyJobForm(NetBoxModelForm):
             'backup_jobs',
             'enable_deduplication', 'storage_encryption_enabled', 'transaction_log_copy_enabled',
             'enable_deleted_vm_data_retention', 'retain_days_to_keep_deleted_vm_data',
-            'enable_gfs',
+            'enable_gfs', 'read_entire_restore_point_from_source',
             'weekly_enabled', 'weekly_keep_backups_for', 'weekly_keep_backups_on_day_of_week',
             'monthly_enabled', 'monthly_keep_backups_for', 'monthly_keep_backups_week_of_month',
             'yearly_enabled', 'yearly_keep_backups_for', 'yearly_keep_backups_on_month_of_year',

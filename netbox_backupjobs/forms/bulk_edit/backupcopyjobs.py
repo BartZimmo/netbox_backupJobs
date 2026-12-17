@@ -20,6 +20,7 @@ from netbox_backupjobs.choices import (
     BackupCopyJobTransactionLogCopyEnabledChoices,
     BackupCopyJobEnableDeletedVmDataRetentionChoices,
     BackupCopyJobGFSEnableChoices,
+    BackupCopyJobReadEntireRestorePointFromSourceChoices,
     BackupCopyJobGFSWeeklyEnabledChoices,
     BackupCopyJobGFSWeeklyDayChoices,
     BackupCopyJobGFSMonthlyEnabledChoices,
@@ -150,6 +151,11 @@ class BackupCopyJobBulkEditForm(NetBoxModelBulkEditForm):
         choices=add_blank_choice(BackupCopyJobGFSEnableChoices),
         required=False,
         label=_('Enable GFS'),
+    )
+    read_entire_restore_point_from_source = forms.ChoiceField(
+        choices=add_blank_choice(BackupCopyJobReadEntireRestorePointFromSourceChoices),
+        required=False,
+        label=_('Read Entire Restore Point From Source'),
     )
     weekly_enabled = forms.ChoiceField(
         choices=add_blank_choice(BackupCopyJobGFSWeeklyEnabledChoices),
@@ -399,7 +405,7 @@ class BackupCopyJobBulkEditForm(NetBoxModelBulkEditForm):
             name=_('Advanced Settings'),
         ),
         FieldSet(
-            'enable_gfs',
+            'enable_gfs', 'read_entire_restore_point_from_source',
             'weekly_enabled', 'weekly_keep_backups_for', 'weekly_keep_backups_on_day_of_week',
             'monthly_enabled', 'monthly_keep_backups_for', 'monthly_keep_backups_week_of_month',
             'yearly_enabled', 'yearly_keep_backups_for', 'yearly_keep_backups_on_month_of_year',
@@ -428,6 +434,7 @@ class BackupCopyJobBulkEditForm(NetBoxModelBulkEditForm):
         ),
     )
     nullable_fields = [
+        'jobtype', 'last_backup_result',
         'description', 'job_creation_time', 'backup_server_name', 'backup_server_ip', 'target',
         'retain_days_to_keep', 'retain_days_to_keep_deleted_vm_data',
         'weekly_keep_backups_for', 'monthly_keep_backups_for', 'yearly_keep_backups_for',

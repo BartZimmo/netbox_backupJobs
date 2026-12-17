@@ -121,6 +121,48 @@
         </table>
       </div>
 
+      <div class="card">
+        <h5 class="card-header">{% trans "Health Check" %}</h5>
+        <table class="table table-hover attr-table">
+          <tr>
+            <th scope="row" style="width: 220px;">{% trans "Perform Health Check" %}</th>
+            <td>
+              <span class="badge text-bg-{{ object.get_perform_health_check_color }}">
+                {{ object.get_perform_health_check_display }}
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row" style="width: 220px;">{% trans "Kind" %}</th>
+            <td>{% if object.perform_health_check == 'false' %}<s>{% endif %}{{ object.get_health_check_kind_display }}{% if object.perform_health_check == 'false' %}</s>{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row" style="width: 220px;">{% trans "Weekly Time" %}</th>
+            <td>{% if object.perform_health_check == 'false' or object.health_check_kind == 'monthly' %}<s>{% endif %}{{ object.health_check_weekly_time|time:"H:i"|placeholder }}{% if object.perform_health_check == 'false' or object.health_check_kind == 'monthly' %}</s>{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row" style="width: 220px;">{% trans "Weekly Days" %}</th>
+            <td>{% if object.perform_health_check == 'false' or object.health_check_kind == 'monthly' %}<s>{% endif %}{{ object.get_health_check_weekly_days_display }}{% if object.perform_health_check == 'false' or object.health_check_kind == 'monthly' %}</s>{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row" style="width: 220px;">{% trans "Monthly Time" %}</th>
+            <td>{% if object.perform_health_check == 'false' or object.health_check_kind == 'weekly' %}<s>{% endif %}{{ object.health_check_monthly_time|time:"H:i"|placeholder }}{% if object.perform_health_check == 'false' or object.health_check_kind == 'weekly' %}</s>{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row" style="width: 220px;">{% trans "Monthly Day number of Month" %}</th>
+            <td>{% if object.perform_health_check == 'false' or object.health_check_kind == 'weekly' %}<s>{% endif %}{{ object.get_health_check_monthly_day_number_in_month_display }}{% if object.perform_health_check == 'false' or object.health_check_kind == 'weekly' %}</s>{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row" style="width: 220px;">{% trans "Monthly Day of Week" %}</th>
+            <td>{% if object.perform_health_check == 'false' or object.health_check_kind == 'weekly' %}<s>{% endif %}{{ object.get_health_check_monthly_day_of_week_display }}{% if object.perform_health_check == 'false' or object.health_check_kind == 'weekly' %}</s>{% endif %}</td>
+          </tr>
+          <tr>
+            <th scope="row" style="width: 220px;">{% trans "Monthly Months" %}</th>
+            <td>{% if object.perform_health_check == 'false' or object.health_check_kind == 'weekly' %}<s>{% endif %}{{ object.get_health_check_monthly_months_display }}{% if object.perform_health_check == 'false' or object.health_check_kind == 'weekly' %}</s>{% endif %}</td>
+          </tr>
+        </table>
+      </div>
+
       {% include 'inc/panels/tags.html' %}
       {% include 'inc/panels/comments.html' %}
       {% plugin_left_page object %}
@@ -279,15 +321,15 @@
           </tr>
           <tr>
             <th scope="row" style="width: 220px;">{% trans "Week of Month" %}</th>
-            <td>{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'daily' %}<s>{% endif %}{{ object.get_synthetic_full_day_number_in_month_display }}{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'daily' %}</s>{% endif %}</td>
+            <td>{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'weekly' %}<s>{% endif %}{{ object.get_synthetic_full_day_number_in_month_display }}{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'weekly' %}</s>{% endif %}</td>
           </tr>
           <tr>
             <th scope="row" style="width: 220px;">{% trans "Day of Week (Monthly)" %}</th>
-            <td>{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'daily' %}<s>{% endif %}{{ object.get_synthetic_full_day_of_week_display }}{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'daily' %}</s>{% endif %}</td>
+            <td>{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'weekly' %}<s>{% endif %}{{ object.get_synthetic_full_day_of_week_display }}{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'weekly' %}</s>{% endif %}</td>
           </tr>
           <tr>
             <th scope="row" style="width: 220px;">{% trans "Months" %}</th>
-            <td>{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'daily' %}<s>{% endif %}{{ object.get_transform_to_synthetic_monthly_display }}{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'daily' %}</s>{% endif %}</td>
+            <td>{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'weekly' %}<s>{% endif %}{{ object.get_transform_to_synthetic_monthly_display }}{% if object.transform_full_to_synthetic == 'false' and object.transform_to_synthetic_full == 'false' or object.transform_to_synthetic_kind == 'weekly' %}</s>{% endif %}</td>
           </tr>
         </table>
       </div>
@@ -313,15 +355,15 @@
           </tr>
           <tr>
             <th scope="row" style="width: 220px;">{% trans "Week of Month" %}</th>
-            <td>{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'daily' %}<s>{% endif %}{{ object.get_full_backup_day_number_in_month_display }}{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'daily' %}</s>{% endif %}</td>
+            <td>{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'weekly' %}<s>{% endif %}{{ object.get_full_backup_day_number_in_month_display }}{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'weekly' %}</s>{% endif %}</td>
           </tr>
           <tr>
             <th scope="row" style="width: 220px;">{% trans "Day of Week (Monthly)" %}</th>
-            <td>{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'daily' %}<s>{% endif %}{{ object.get_full_backup_day_of_week_display }}{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'daily' %}</s>{% endif %}</td>
+            <td>{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'weekly' %}<s>{% endif %}{{ object.get_full_backup_day_of_week_display }}{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'weekly' %}</s>{% endif %}</td>
           </tr>
           <tr>
             <th scope="row" style="width: 220px;">{% trans "Months" %}</th>
-            <td>{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'daily' %}<s>{% endif %}{{ object.get_full_backup_months_display }}{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'daily' %}</s>{% endif %}</td>
+            <td>{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'weekly' %}<s>{% endif %}{{ object.get_full_backup_months_display }}{% if object.enable_full_backup == 'false' or object.full_backup_schedule_kind == 'weekly' %}</s>{% endif %}</td>
           </tr>
         </table>
       </div>

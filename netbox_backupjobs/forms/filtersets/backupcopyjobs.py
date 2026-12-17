@@ -1,9 +1,6 @@
 __all__ = ('BackupCopyJobFilterForm',)
 
 
-def select_all_widget():
-    """A SelectMultiple widget with a 'Select all' button (see selectall.js)."""
-    return forms.SelectMultiple(attrs={'class': 'netbox-backupjobs-select-all'})
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
@@ -23,6 +20,7 @@ from netbox_backupjobs.choices import (
     BackupCopyJobStorageEncryptionEnabledChoices,
     BackupCopyJobEnableDeletedVmDataRetentionChoices,
     BackupCopyJobGFSEnableChoices,
+    BackupCopyJobReadEntireRestorePointFromSourceChoices,
     BackupCopyJobGFSWeeklyEnabledChoices,
     BackupCopyJobGFSWeeklyDayChoices,
     BackupCopyJobGFSMonthlyEnabledChoices,
@@ -61,7 +59,7 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
             name=_('Advanced Settings'),
         ),
         FieldSet(
-            'enable_gfs',
+            'enable_gfs', 'read_entire_restore_point_from_source',
             name=_('GFS Retention: Enabled'),
         ),
         FieldSet(
@@ -224,6 +222,11 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
         choices=BackupCopyJobGFSEnableChoices,
         label=_('GFS Enabled'),
     )
+    read_entire_restore_point_from_source = forms.MultipleChoiceField(
+        required=False,
+        choices=BackupCopyJobReadEntireRestorePointFromSourceChoices,
+        label=_('Read Entire Restore Point From Source'),
+    )
     weekly_enabled = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobGFSWeeklyEnabledChoices,
@@ -242,19 +245,16 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     weekly_keep_backups_on_day_of_week = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobGFSWeeklyDayChoices,
-        widget=select_all_widget(),
         label=_('GFS Weekly Day'),
     )
     monthly_keep_backups_week_of_month = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobGFSWeekOfMonthChoices,
-        widget=select_all_widget(),
         label=_('GFS Monthly Week'),
     )
     yearly_keep_backups_on_month_of_year = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobGFSMonthOfYearChoices,
-        widget=select_all_widget(),
         label=_('GFS Yearly Month'),
     )
 
@@ -267,7 +267,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     transfer_window_monday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Monday Schema Hours'),
     )
     transfer_window_monday_between_after = forms.TimeField(
@@ -283,7 +282,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     transfer_window_tuesday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Tuesday Schema Hours'),
     )
     transfer_window_tuesday_between_after = forms.TimeField(
@@ -299,7 +297,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     transfer_window_wednesday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Wednesday Schema Hours'),
     )
     transfer_window_wednesday_between_after = forms.TimeField(
@@ -315,7 +312,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     transfer_window_thursday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Thursday Schema Hours'),
     )
     transfer_window_thursday_between_after = forms.TimeField(
@@ -331,7 +327,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     transfer_window_friday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Friday Schema Hours'),
     )
     transfer_window_friday_between_after = forms.TimeField(
@@ -347,7 +342,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     transfer_window_saturday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Saturday Schema Hours'),
     )
     transfer_window_saturday_between_after = forms.TimeField(
@@ -363,7 +357,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     transfer_window_sunday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Sunday Schema Hours'),
     )
     transfer_window_sunday_between_after = forms.TimeField(
@@ -399,19 +392,16 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     schedule_monthly_day_of_week = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleMonthlyDayOfWeekChoices,
-        widget=select_all_widget(),
         label=_('Monthly Day of Week'),
     )
     schedule_monthly_day_number_in_month = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleMonthlyDayNumberInMonthChoices,
-        widget=select_all_widget(),
         label=_('Monthly Day number of Month'),
     )
     schedule_monthly_day_of_month = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleDayOfMonthChoices,
-        widget=select_all_widget(),
         label=_('Monthly Day of Month'),
     )
     schedule_periodically_enabled = forms.MultipleChoiceField(
@@ -427,7 +417,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_monday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Monday Schema Hours'),
     )
     schedule_periodically_monday_between_after = forms.TimeField(
@@ -443,7 +432,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_tuesday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Tuesday Schema Hours'),
     )
     schedule_periodically_tuesday_between_after = forms.TimeField(
@@ -459,7 +447,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_wednesday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Wednesday Schema Hours'),
     )
     schedule_periodically_wednesday_between_after = forms.TimeField(
@@ -475,7 +462,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_thursday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Thursday Schema Hours'),
     )
     schedule_periodically_thursday_between_after = forms.TimeField(
@@ -491,7 +477,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_friday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Friday Schema Hours'),
     )
     schedule_periodically_friday_between_after = forms.TimeField(
@@ -507,7 +492,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_saturday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Saturday Schema Hours'),
     )
     schedule_periodically_saturday_between_after = forms.TimeField(
@@ -523,7 +507,6 @@ class BackupCopyJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_sunday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupCopyJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Sunday Schema Hours'),
     )
     schedule_periodically_sunday_between_after = forms.TimeField(

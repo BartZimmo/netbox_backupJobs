@@ -1,29 +1,39 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "netbox-backupjobs"
-version = "0.1.0"
+dynamic = ["version"]
 authors = [
   { name="Bart Van der Biest", email="bart@zimmo.be" },
 ]
-description = "BackupJob trackings in NetBox"
+description = "NetBox plugin to document Veeam Backup & Replication backup jobs and backup copy jobs"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Django",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
     "Operating System :: OS Independent",
 ]
-keywords = ["netbox", "netbox-plugin", "Firmware"]
+keywords = ["netbox", "netbox-plugin", "veeam", "backup"]
 
 [project.urls]
-"Homepage" = "https://github.com/BartZimmo/netbox_BackupJobs"
-"Bug Tracker" = "https://github.com/BartZimmo/netbox_BackupJobs/issues"
+"Homepage" = "https://github.com/BartZimmo/netbox_backupJobs"
+"Bug Tracker" = "https://github.com/BartZimmo/netbox_backupJobs/issues"
 
 [tool.setuptools]
 include-package-data = true
 
+[tool.setuptools.dynamic]
+version = { attr = "netbox_backupjobs.version.__version__" }
+
 [tool.setuptools.packages.find]
 include = ["netbox_backupjobs*"]
+
+[tool.setuptools.package-data]
+netbox_backupjobs = ["templates/**/*", "static/**/*"]

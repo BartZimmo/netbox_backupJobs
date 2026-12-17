@@ -14,6 +14,7 @@ from netbox_backupjobs.choices import (
     BackupCopyJobStorageEncryptionEnabledChoices,
     BackupCopyJobEnableDeletedVmDataRetentionChoices,
     BackupCopyJobGFSEnableChoices,
+    BackupCopyJobReadEntireRestorePointFromSourceChoices,
     BackupCopyJobGFSWeeklyEnabledChoices,
     BackupCopyJobGFSWeeklyDayChoices,
     BackupCopyJobGFSMonthlyEnabledChoices,
@@ -201,6 +202,12 @@ class BackupCopyJob(NetBoxModel):
         choices=BackupCopyJobGFSEnableChoices,
         default=BackupCopyJobGFSEnableChoices.FALSE,
         help_text='Enable GFS (Grandfather-Father-Son) retention policy for this job',
+    )
+    read_entire_restore_point_from_source = models.CharField(
+        max_length=50,
+        choices=BackupCopyJobReadEntireRestorePointFromSourceChoices,
+        default=BackupCopyJobReadEntireRestorePointFromSourceChoices.FALSE,
+        help_text='Read the entire restore point from the source backup instead of relying on synthetic full backups for GFS full backups',
     )
     weekly_enabled = models.CharField(
         max_length=50,
@@ -538,6 +545,9 @@ class BackupCopyJob(NetBoxModel):
 
     def get_enable_gfs_color(self):
         return BackupCopyJobGFSEnableChoices.colors.get(self.enable_gfs)
+
+    def get_read_entire_restore_point_from_source_color(self):
+        return BackupCopyJobReadEntireRestorePointFromSourceChoices.colors.get(self.read_entire_restore_point_from_source)
 
     def get_weekly_enabled_color(self):
         return BackupCopyJobGFSWeeklyEnabledChoices.colors.get(self.weekly_enabled)

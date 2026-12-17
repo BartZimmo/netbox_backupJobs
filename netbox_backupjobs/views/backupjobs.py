@@ -132,7 +132,9 @@ class BackupJobBulkEditView(generic.BulkEditView):
     """
     Bulk edit BackupJob objects.
     """
-    queryset = BackupJob.objects.all()
+    queryset = BackupJob.objects.annotate(
+        virtual_machine_count=Count('virtual_machines', distinct=True),
+    )
     filterset = BackupJobFilterSet
     table = BackupJobTable
     form = BackupJobBulkEditForm
@@ -160,5 +162,7 @@ class BackupJobBulkDeleteView(generic.BulkDeleteView):
     """
     Bulk delete BackupJob objects.
     """
-    queryset = BackupJob.objects.all()
+    queryset = BackupJob.objects.annotate(
+        virtual_machine_count=Count('virtual_machines', distinct=True),
+    )
     table = BackupJobTable

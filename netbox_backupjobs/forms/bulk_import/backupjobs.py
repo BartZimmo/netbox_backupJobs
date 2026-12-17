@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from netbox.forms import NetBoxModelImportForm
@@ -42,6 +43,10 @@ from netbox_backupjobs.choices import (
     BackupJobPeriodicallyEnabledChoices,
     BackupJobPeriodicallyUnitChoices,
     BackupJobAfterJobEnabledChoices,
+    BackupJobPerformHealthCheckChoices,
+    BackupJobHealthCheckKindChoices,
+    BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+    BackupJobHealthCheckMonthlyDayOfWeekChoices,
 )
 
 __all__ = (
@@ -84,10 +89,20 @@ class BackupJobImportForm(NetBoxModelImportForm):
     job_creation_time = forms.DateTimeField(
         label=_('Job Creation Time'),
         required=False,
+        help_text=format_html(
+            '{}<br><small class="text-muted">{}</small>',
+            _('Date and time when the job was created in the backup system'),
+            _('Format: YYYY-MM-DD HH:MM:SS'),
+        ),
     )
     last_backup_end_time = forms.DateTimeField(
         label=_('Last Backup End Time'),
         required=False,
+        help_text=format_html(
+            '{}<br><small class="text-muted">{}</small>',
+            _('Date and time when the last backup run ended'),
+            _('Format: YYYY-MM-DD HH:MM:SS'),
+        ),
     )
     last_backup_result = CSVChoiceField(
         label=_('Last Backup Result'),
@@ -264,6 +279,11 @@ class BackupJobImportForm(NetBoxModelImportForm):
     schedule_daily_time = forms.TimeField(
         label=_('Daily Time'),
         required=False,
+        help_text=format_html(
+            '{}<br><small class="text-muted">{}</small>',
+            _('Time at which the daily schedule starts'),
+            _('Format: HH:MM'),
+        ),
     )
     schedule_daily_kind = CSVChoiceField(
         label=_('Daily Kind'),
@@ -278,6 +298,11 @@ class BackupJobImportForm(NetBoxModelImportForm):
     schedule_monthly_time = forms.TimeField(
         label=_('Monthly Time'),
         required=False,
+        help_text=format_html(
+            '{}<br><small class="text-muted">{}</small>',
+            _('Time at which the monthly schedule starts'),
+            _('Format: HH:MM'),
+        ),
     )
     schedule_monthly_day_of_week = CSVChoiceField(
         label=_('Monthly Day of Week'),
@@ -323,6 +348,46 @@ class BackupJobImportForm(NetBoxModelImportForm):
         to_field_name='name',
         required=False,
     )
+
+    # Health check settings
+    perform_health_check = CSVChoiceField(
+        label=_('Perform Backup Files Health Check'),
+        choices=BackupJobPerformHealthCheckChoices,
+        required=False,
+    )
+    health_check_kind = CSVChoiceField(
+        label=_('Health Check Kind'),
+        choices=BackupJobHealthCheckKindChoices,
+        required=False,
+    )
+    health_check_weekly_time = forms.TimeField(
+        label=_('Weekly Time'),
+        required=False,
+        help_text=format_html(
+            '{}<br><small class="text-muted">{}</small>',
+            _('Time at which the weekly health check starts'),
+            _('Format: HH:MM'),
+        ),
+    )
+    health_check_monthly_time = forms.TimeField(
+        label=_('Monthly Time'),
+        required=False,
+        help_text=format_html(
+            '{}<br><small class="text-muted">{}</small>',
+            _('Time at which the monthly health check starts'),
+            _('Format: HH:MM'),
+        ),
+    )
+    health_check_monthly_day_number_in_month = CSVChoiceField(
+        label=_('Monthly Day number of Month'),
+        choices=BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+        required=False,
+    )
+    health_check_monthly_day_of_week = CSVChoiceField(
+        label=_('Monthly Day of Week'),
+        choices=BackupJobHealthCheckMonthlyDayOfWeekChoices,
+        required=False,
+    )
     comments = forms.CharField(
         label=_('Comments'),
         required=False,
@@ -352,5 +417,9 @@ class BackupJobImportForm(NetBoxModelImportForm):
             'schedule_periodically_enabled', 'schedule_periodically_every', 'schedule_periodically_unit',
             'schedule_periodically_hour_offset_in_min',
             'after_job_enabled', 'after_job_name',
+            'perform_health_check', 'health_check_kind',
+            'health_check_weekly_time',
+            'health_check_monthly_time', 'health_check_monthly_day_number_in_month',
+            'health_check_monthly_day_of_week',
             'comments', 'tags',
         ]

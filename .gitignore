@@ -1,4 +1,6 @@
 .claude/
 __pycache__/
 *.pyc
-*.pyc
+*.egg-info/
+build/
+dist/

@@ -299,6 +299,14 @@
             </td>
           </tr>
           <tr>
+            <th scope="row">{% trans "Read Entire Restore Point From Source" %}</th>
+            <td>
+              <span class="badge text-bg-{{ object.get_read_entire_restore_point_from_source_color }}">
+                {{ object.get_read_entire_restore_point_from_source_display }}
+              </span>
+            </td>
+          </tr>
+          <tr>
             <th colspan="2" class="pt-4 border-top text-uppercase text-muted small">{% trans "Weekly Retention" %}</th>
           </tr>
           <tr>

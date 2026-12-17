@@ -1,4 +1,5 @@
 from django.contrib.postgres.fields import ArrayField
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
@@ -47,6 +48,12 @@ from netbox_backupjobs.choices import (
     BackupJobScheduleDayOfMonthChoices,
     BackupJobScheduleMonthlyDayNumberInMonthChoices,
     BackupJobScheduleHourChoices,
+    BackupJobPerformHealthCheckChoices,
+    BackupJobHealthCheckKindChoices,
+    BackupJobHealthCheckDaysChoices,
+    BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+    BackupJobHealthCheckMonthlyDayOfWeekChoices,
+    BackupJobHealthCheckMonthChoices,
 )
 
 
@@ -130,6 +137,35 @@ def default_schedule_monthly_months():
 
 def default_schedule_all_hours():
     return [str(h) for h in range(24)]
+
+
+def default_health_check_weekly_days():
+    return [
+        BackupJobHealthCheckDaysChoices.MONDAY,
+        BackupJobHealthCheckDaysChoices.TUESDAY,
+        BackupJobHealthCheckDaysChoices.WEDNESDAY,
+        BackupJobHealthCheckDaysChoices.THURSDAY,
+        BackupJobHealthCheckDaysChoices.FRIDAY,
+        BackupJobHealthCheckDaysChoices.SATURDAY,
+        BackupJobHealthCheckDaysChoices.SUNDAY,
+    ]
+
+
+def default_health_check_monthly_months():
+    return [
+        BackupJobHealthCheckMonthChoices.JANUARY,
+        BackupJobHealthCheckMonthChoices.FEBRUARY,
+        BackupJobHealthCheckMonthChoices.MARCH,
+        BackupJobHealthCheckMonthChoices.APRIL,
+        BackupJobHealthCheckMonthChoices.MAY,
+        BackupJobHealthCheckMonthChoices.JUNE,
+        BackupJobHealthCheckMonthChoices.JULY,
+        BackupJobHealthCheckMonthChoices.AUGUST,
+        BackupJobHealthCheckMonthChoices.SEPTEMBER,
+        BackupJobHealthCheckMonthChoices.OCTOBER,
+        BackupJobHealthCheckMonthChoices.NOVEMBER,
+        BackupJobHealthCheckMonthChoices.DECEMBER,
+    ]
 
 
 class BackupJob(NetBoxModel):
@@ -454,7 +490,7 @@ class BackupJob(NetBoxModel):
     transform_to_synthetic_kind = models.CharField(
         max_length=50,
         choices=BackupJobSyntheticFullChoices,
-        default=BackupJobSyntheticFullChoices.SYNTHETIC_FULL_DAILY,
+        default=BackupJobSyntheticFullChoices.SYNTHETIC_FULL_WEEKLY,
         help_text='The kind of synthetic full backup to create for this job',
     )
     transform_to_synthetic_days = ArrayField(
@@ -493,7 +529,7 @@ class BackupJob(NetBoxModel):
     full_backup_schedule_kind = models.CharField(
         max_length=50,
         choices=BackupJobFullBackupScheduleKindChoices,
-        default=BackupJobFullBackupScheduleKindChoices.DAILY,
+        default=BackupJobFullBackupScheduleKindChoices.WEEKLY,
         help_text='The schedule kind for active full backups',
     )
     full_backup_days = ArrayField(
@@ -584,7 +620,63 @@ class BackupJob(NetBoxModel):
         help_text='Month of the year to use as the yearly GFS restore point',
     )
 
-
+    #
+    # Health Check Settings
+    #
+    perform_health_check = models.CharField(
+        max_length=50,
+        choices=BackupJobPerformHealthCheckChoices,
+        default=BackupJobPerformHealthCheckChoices.FALSE,
+        verbose_name='Perform Backup Files Health Check',
+        help_text='Whether Veeam verifies the health of existing backup files according to the schedule below',
+    )
+    health_check_kind = models.CharField(
+        max_length=50,
+        choices=BackupJobHealthCheckKindChoices,
+        default=BackupJobHealthCheckKindChoices.WEEKLY,
+        verbose_name='Health Check Kind',
+        help_text='The schedule kind for the backup files health check',
+    )
+    health_check_weekly_time = models.TimeField(
+        null=True,
+        blank=True,
+        verbose_name='Weekly Time',
+        help_text='The time of day at which the weekly health check runs',
+    )
+    health_check_weekly_days = ArrayField(
+        base_field=models.CharField(max_length=50, choices=BackupJobHealthCheckDaysChoices),
+        default=default_health_check_weekly_days,
+        blank=True,
+        verbose_name='Weekly Days',
+        help_text='The days of the week to run the health check for this job',
+    )
+    health_check_monthly_time = models.TimeField(
+        null=True,
+        blank=True,
+        verbose_name='Monthly Time',
+        help_text='The time of day at which the monthly health check runs',
+    )
+    health_check_monthly_day_number_in_month = models.CharField(
+        max_length=50,
+        choices=BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+        default=BackupJobHealthCheckMonthlyDayNumberInMonthChoices.FIRST,
+        verbose_name='Monthly Day number of Month',
+        help_text='The week of the month to run the health check for this job',
+    )
+    health_check_monthly_day_of_week = models.CharField(
+        max_length=50,
+        choices=BackupJobHealthCheckMonthlyDayOfWeekChoices,
+        default=BackupJobHealthCheckMonthlyDayOfWeekChoices.SUNDAY,
+        verbose_name='Monthly Day of Week',
+        help_text='The day of the week to run the health check for this job',
+    )
+    health_check_monthly_months = ArrayField(
+        base_field=models.CharField(max_length=50, choices=BackupJobHealthCheckMonthChoices),
+        default=default_health_check_monthly_months,
+        blank=True,
+        verbose_name='Monthly Months',
+        help_text='The months the monthly health check runs in',
+    )
 
     comments = models.TextField(
         blank=True,
@@ -608,6 +700,10 @@ class BackupJob(NetBoxModel):
         'weekly_enabled', 'weekly_keep_backups_for', 'weekly_keep_backups_on_day_of_week',
         'monthly_enabled', 'monthly_keep_backups_for', 'monthly_keep_backups_week_of_month',
         'yearly_enabled', 'yearly_keep_backups_for', 'yearly_keep_backups_on_month_of_year',
+        'perform_health_check', 'health_check_kind',
+        'health_check_weekly_time', 'health_check_weekly_days',
+        'health_check_monthly_time', 'health_check_monthly_day_number_in_month',
+        'health_check_monthly_day_of_week', 'health_check_monthly_months',
         'comments',
     ]
     
@@ -626,6 +722,26 @@ class BackupJob(NetBoxModel):
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        super().clean()
+
+        # Unlike GFS (weekly/monthly/yearly may all be enabled together), only one Schedule
+        # Options mode may be active at a time: Daily, Monthly, Periodically or After Job.
+        enabled_schedule_options = [
+            field for field, value in (
+                ('schedule_daily_enabled', self.schedule_daily_enabled),
+                ('schedule_monthly_enabled', self.schedule_monthly_enabled),
+                ('schedule_periodically_enabled', self.schedule_periodically_enabled),
+                ('after_job_enabled', self.after_job_enabled),
+            ) if value == 'true'
+        ]
+        if len(enabled_schedule_options) > 1:
+            error_message = _(
+                'Only one Schedule Options mode (Daily, Monthly, Periodically or After Job) '
+                'may be enabled at a time.'
+            )
+            raise ValidationError({field: error_message for field in enabled_schedule_options})
 
     @property
     def backup_server_display(self):
@@ -761,4 +877,15 @@ class BackupJob(NetBoxModel):
 
     def get_after_job_enabled_color(self):
         return BackupJobAfterJobEnabledChoices.colors.get(self.after_job_enabled)
+
+    def get_perform_health_check_color(self):
+        return BackupJobPerformHealthCheckChoices.colors.get(self.perform_health_check)
+
+    def get_health_check_weekly_days_display(self):
+        labels = {c[0]: str(c[1]) for c in BackupJobHealthCheckDaysChoices.CHOICES}
+        return ', '.join(labels.get(v, v) for v in self.health_check_weekly_days) if self.health_check_weekly_days else '—'
+
+    def get_health_check_monthly_months_display(self):
+        labels = {c[0]: str(c[1]) for c in BackupJobHealthCheckMonthChoices.CHOICES}
+        return ', '.join(labels.get(v, v) for v in self.health_check_monthly_months) if self.health_check_monthly_months else '—'
 

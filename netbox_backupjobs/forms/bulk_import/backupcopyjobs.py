@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from netbox.forms import NetBoxModelImportForm
@@ -17,6 +18,7 @@ from netbox_backupjobs.choices import (
     BackupCopyJobTransactionLogCopyEnabledChoices,
     BackupCopyJobEnableDeletedVmDataRetentionChoices,
     BackupCopyJobGFSEnableChoices,
+    BackupCopyJobReadEntireRestorePointFromSourceChoices,
     BackupCopyJobGFSWeeklyEnabledChoices,
     BackupCopyJobGFSWeeklyDayChoices,
     BackupCopyJobGFSMonthlyEnabledChoices,
@@ -83,6 +85,11 @@ class BackupCopyJobImportForm(NetBoxModelImportForm):
     job_creation_time = forms.DateTimeField(
         label=_('Job Creation Time'),
         required=False,
+        help_text=format_html(
+            '{}<br><small class="text-muted">{}</small>',
+            _('Date and time when the job was created in the backup system'),
+            _('Format: YYYY-MM-DD HH:MM:SS'),
+        ),
     )
     last_backup_result = CSVChoiceField(
         label=_('Last Backup Result'),
@@ -146,6 +153,11 @@ class BackupCopyJobImportForm(NetBoxModelImportForm):
     enable_gfs = CSVChoiceField(
         label=_('Enable GFS'),
         choices=BackupCopyJobGFSEnableChoices,
+        required=False,
+    )
+    read_entire_restore_point_from_source = CSVChoiceField(
+        label=_('Read Entire Restore Point From Source'),
+        choices=BackupCopyJobReadEntireRestorePointFromSourceChoices,
         required=False,
     )
     weekly_enabled = CSVChoiceField(
@@ -213,6 +225,11 @@ class BackupCopyJobImportForm(NetBoxModelImportForm):
     schedule_daily_time = forms.TimeField(
         label=_('Daily Time'),
         required=False,
+        help_text=format_html(
+            '{}<br><small class="text-muted">{}</small>',
+            _('Time at which the daily schedule starts'),
+            _('Format: HH:MM'),
+        ),
     )
     schedule_daily_kind = CSVChoiceField(
         label=_('Daily Kind'),
@@ -227,6 +244,11 @@ class BackupCopyJobImportForm(NetBoxModelImportForm):
     schedule_monthly_time = forms.TimeField(
         label=_('Monthly Time'),
         required=False,
+        help_text=format_html(
+            '{}<br><small class="text-muted">{}</small>',
+            _('Time at which the monthly schedule starts'),
+            _('Format: HH:MM'),
+        ),
     )
     schedule_monthly_day_of_week = CSVChoiceField(
         label=_('Monthly Day of Week'),
@@ -281,7 +303,7 @@ class BackupCopyJobImportForm(NetBoxModelImportForm):
             'retain_days_to_keep', 'backup_server_name', 'backup_server_ip', 'target', 'backup_jobs',
             'enable_deduplication', 'storage_encryption_enabled', 'transaction_log_copy_enabled',
             'enable_deleted_vm_data_retention', 'retain_days_to_keep_deleted_vm_data',
-            'enable_gfs',
+            'enable_gfs', 'read_entire_restore_point_from_source',
             'weekly_enabled', 'weekly_keep_backups_for', 'weekly_keep_backups_on_day_of_week',
             'monthly_enabled', 'monthly_keep_backups_for', 'monthly_keep_backups_week_of_month',
             'yearly_enabled', 'yearly_keep_backups_for', 'yearly_keep_backups_on_month_of_year',

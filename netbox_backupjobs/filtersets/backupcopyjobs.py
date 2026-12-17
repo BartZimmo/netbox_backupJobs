@@ -17,6 +17,7 @@ from netbox_backupjobs.choices import (
     BackupCopyJobStorageEncryptionEnabledChoices,
     BackupCopyJobEnableDeletedVmDataRetentionChoices,
     BackupCopyJobGFSEnableChoices,
+    BackupCopyJobReadEntireRestorePointFromSourceChoices,
     BackupCopyJobGFSWeeklyEnabledChoices,
     BackupCopyJobGFSWeeklyDayChoices,
     BackupCopyJobGFSMonthlyEnabledChoices,
@@ -109,6 +110,10 @@ class BackupCopyJobFilterSet(NetBoxModelFilterSet):
     enable_gfs = django_filters.MultipleChoiceFilter(
         choices=BackupCopyJobGFSEnableChoices,
         label=_('GFS Enabled'),
+    )
+    read_entire_restore_point_from_source = django_filters.MultipleChoiceFilter(
+        choices=BackupCopyJobReadEntireRestorePointFromSourceChoices,
+        label=_('Read Entire Restore Point From Source'),
     )
     weekly_enabled = django_filters.MultipleChoiceFilter(
         choices=BackupCopyJobGFSWeeklyEnabledChoices,
@@ -319,7 +324,7 @@ class BackupCopyJobFilterSet(NetBoxModelFilterSet):
             'last_backup_result', 'description', 'backup_server_name', 'backup_server_ip', 'backup_jobs',
             'enable_deduplication', 'storage_encryption_enabled', 'transaction_log_copy_enabled',
             'enable_deleted_vm_data_retention',
-            'enable_gfs', 'weekly_enabled', 'monthly_enabled', 'yearly_enabled',
+            'enable_gfs', 'read_entire_restore_point_from_source', 'weekly_enabled', 'monthly_enabled', 'yearly_enabled',
             'weekly_keep_backups_on_day_of_week', 'monthly_keep_backups_week_of_month',
             'yearly_keep_backups_on_month_of_year',
             'transfer_window',

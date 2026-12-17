@@ -46,6 +46,12 @@ from netbox_backupjobs.choices import (
     BackupJobAfterJobEnabledChoices,
     BackupJobScheduleDayOfMonthChoices,
     BackupJobScheduleMonthlyDayNumberInMonthChoices,
+    BackupJobPerformHealthCheckChoices,
+    BackupJobHealthCheckKindChoices,
+    BackupJobHealthCheckDaysChoices,
+    BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+    BackupJobHealthCheckMonthlyDayOfWeekChoices,
+    BackupJobHealthCheckMonthChoices,
 )
 from netbox_backupjobs.models import BackupJob
 
@@ -334,6 +340,40 @@ class BackupJobFilterSet(NetBoxModelFilterSet):
         label=_('After Job'),
     )
 
+    # Health check settings
+    perform_health_check = django_filters.MultipleChoiceFilter(
+        choices=BackupJobPerformHealthCheckChoices,
+        label=_('Perform Health Check'),
+    )
+    health_check_kind = django_filters.MultipleChoiceFilter(
+        choices=BackupJobHealthCheckKindChoices,
+        label=_('Health Check Kind'),
+    )
+    health_check_weekly_time = django_filters.TimeRangeFilter(
+        label=_('Weekly Time'),
+    )
+    health_check_monthly_time = django_filters.TimeRangeFilter(
+        label=_('Monthly Time'),
+    )
+    health_check_weekly_days = django_filters.MultipleChoiceFilter(
+        choices=BackupJobHealthCheckDaysChoices,
+        method='filter_health_check_weekly_days',
+        label=_('Weekly Days'),
+    )
+    health_check_monthly_day_number_in_month = django_filters.MultipleChoiceFilter(
+        choices=BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+        label=_('Monthly Day number of Month'),
+    )
+    health_check_monthly_day_of_week = django_filters.MultipleChoiceFilter(
+        choices=BackupJobHealthCheckMonthlyDayOfWeekChoices,
+        label=_('Monthly Day of Week'),
+    )
+    health_check_monthly_months = django_filters.MultipleChoiceFilter(
+        choices=BackupJobHealthCheckMonthChoices,
+        method='filter_health_check_monthly_months',
+        label=_('Monthly Months'),
+    )
+
     ## In the class Meta you can only add field names that are actual fields of the model.
     class Meta:
         model = BackupJob
@@ -359,6 +399,10 @@ class BackupJobFilterSet(NetBoxModelFilterSet):
             'schedule_periodically_friday_schema', 'schedule_periodically_saturday_schema',
             'schedule_periodically_sunday_schema',
             'after_job_enabled', 'after_job_name',
+            'perform_health_check', 'health_check_kind',
+            'health_check_weekly_time', 'health_check_weekly_days',
+            'health_check_monthly_time', 'health_check_monthly_day_number_in_month',
+            'health_check_monthly_day_of_week', 'health_check_monthly_months',
         }
 
     ### Criteria for the Quick search box.
@@ -408,6 +452,16 @@ class BackupJobFilterSet(NetBoxModelFilterSet):
         if not value:
             return queryset
         return queryset.filter(schedule_monthly_months__overlap=list(value)).distinct()
+
+    def filter_health_check_weekly_days(self, queryset, name, value):
+        if not value:
+            return queryset
+        return queryset.filter(health_check_weekly_days__overlap=list(value)).distinct()
+
+    def filter_health_check_monthly_months(self, queryset, name, value):
+        if not value:
+            return queryset
+        return queryset.filter(health_check_monthly_months__overlap=list(value)).distinct()
 
     def filter_schedule_periodically_monday_schema(self, queryset, name, value):
         if not value:

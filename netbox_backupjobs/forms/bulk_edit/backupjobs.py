@@ -50,6 +50,12 @@ from netbox_backupjobs.choices import (
     BackupJobPeriodicallyUnitChoices,
     BackupJobAfterJobEnabledChoices,
     BackupJobScheduleHourChoices,
+    BackupJobPerformHealthCheckChoices,
+    BackupJobHealthCheckKindChoices,
+    BackupJobHealthCheckDaysChoices,
+    BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+    BackupJobHealthCheckMonthlyDayOfWeekChoices,
+    BackupJobHealthCheckMonthChoices,
 )
 
 __all__ = (
@@ -416,6 +422,50 @@ class BackupJobBulkEditForm(NetBoxModelBulkEditForm):
         required=False,
         label=_('After Job'),
     )
+
+    # Health check settings
+    perform_health_check = forms.ChoiceField(
+        choices=add_blank_choice(BackupJobPerformHealthCheckChoices),
+        required=False,
+        label=_('Perform Backup Files Health Check'),
+    )
+    health_check_kind = forms.ChoiceField(
+        choices=add_blank_choice(BackupJobHealthCheckKindChoices),
+        required=False,
+        label=_('Health Check Kind'),
+    )
+    health_check_weekly_time = forms.TimeField(
+        required=False,
+        label=_('Weekly Time'),
+        widget=TimePicker(),
+    )
+    health_check_weekly_days = forms.MultipleChoiceField(
+        choices=BackupJobHealthCheckDaysChoices,
+        required=False,
+        widget=select_all_widget(),
+        label=_('Weekly Days'),
+    )
+    health_check_monthly_time = forms.TimeField(
+        required=False,
+        label=_('Monthly Time'),
+        widget=TimePicker(),
+    )
+    health_check_monthly_day_number_in_month = forms.ChoiceField(
+        choices=add_blank_choice(BackupJobHealthCheckMonthlyDayNumberInMonthChoices),
+        required=False,
+        label=_('Monthly Day number of Month'),
+    )
+    health_check_monthly_day_of_week = forms.ChoiceField(
+        choices=add_blank_choice(BackupJobHealthCheckMonthlyDayOfWeekChoices),
+        required=False,
+        label=_('Monthly Day of Week'),
+    )
+    health_check_monthly_months = forms.MultipleChoiceField(
+        choices=BackupJobHealthCheckMonthChoices,
+        required=False,
+        widget=select_all_widget(),
+        label=_('Monthly Months'),
+    )
     comments = CommentField()
 
     model = BackupJob
@@ -454,6 +504,13 @@ class BackupJobBulkEditForm(NetBoxModelBulkEditForm):
             name=_('Schedule Options'),
         ),
         FieldSet(
+            'perform_health_check', 'health_check_kind',
+            'health_check_weekly_time', 'health_check_weekly_days',
+            'health_check_monthly_time', 'health_check_monthly_day_number_in_month',
+            'health_check_monthly_day_of_week', 'health_check_monthly_months',
+            name=_('Health Check'),
+        ),
+        FieldSet(
             'transform_full_to_synthetic', 'transform_to_synthetic_full', 'transform_to_synthetic_kind',
             'transform_to_synthetic_days',
             'synthetic_full_day_number_in_month', 'synthetic_full_day_of_week',
@@ -476,11 +533,14 @@ class BackupJobBulkEditForm(NetBoxModelBulkEditForm):
         ),
     )
     nullable_fields = [
+        'jobtype', 'platform', 'last_backup_result',
         'description', 'job_creation_time', 'last_backup_end_time',
         'backup_server_name', 'backup_server_ip', 'target',
         'retain_days_to_keep', 'retain_cycles', 'retain_days_to_keep_deleted_vm_data',
         'weekly_keep_backups_for', 'monthly_keep_backups_for', 'yearly_keep_backups_for',
         'schedule_daily_time', 'schedule_monthly_time',
         'schedule_periodically_every', 'schedule_periodically_hour_offset_in_min',
-        'after_job_name', 'comments',
+        'after_job_name',
+        'health_check_weekly_time', 'health_check_monthly_time',
+        'comments',
     ]

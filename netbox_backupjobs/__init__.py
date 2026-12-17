@@ -10,7 +10,7 @@ class NetboxBackupJobsConfig(PluginConfig):
     base_url = 'backupjobs'
     author = 'Bart Van der Biest'
     author_email = 'bart@zimmo.be'
-    min_version = '4.6.0'
+    min_version = '4.7.4'
     default_settings = {
         'top_level_menu': True,
     }

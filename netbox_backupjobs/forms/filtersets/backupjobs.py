@@ -1,9 +1,6 @@
 __all__ = ('BackupJobFilterForm',)
 
 
-def select_all_widget():
-    """A SelectMultiple widget with a 'Select all' button (see selectall.js)."""
-    return forms.SelectMultiple(attrs={'class': 'netbox-backupjobs-select-all'})
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
@@ -55,6 +52,12 @@ from netbox_backupjobs.choices import (
     BackupJobAfterJobEnabledChoices,
     BackupJobScheduleDayOfMonthChoices,
     BackupJobScheduleMonthlyDayNumberInMonthChoices,
+    BackupJobPerformHealthCheckChoices,
+    BackupJobHealthCheckKindChoices,
+    BackupJobHealthCheckDaysChoices,
+    BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+    BackupJobHealthCheckMonthlyDayOfWeekChoices,
+    BackupJobHealthCheckMonthChoices,
 )
 
 from virtualization.models import VirtualMachine
@@ -73,6 +76,26 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
         FieldSet(
             'algorithm', 'enable_deduplication', 'storage_encryption_enabled', 'enable_deleted_vm_data_retention',
             name=_('Advanced Settings'),
+        ),
+        FieldSet(
+            'transform_full_to_synthetic', 'transform_to_synthetic_full', 'transform_to_synthetic_kind',
+            'transform_to_synthetic_days', 'synthetic_full_day_number_in_month', 'synthetic_full_day_of_week',
+            'transform_to_synthetic_monthly',
+            name=_('Synthetic Full Backup'),
+        ),
+        FieldSet(
+            'enable_full_backup', 'full_backup_schedule_kind',
+            'full_backup_days', 'full_backup_day_number_in_month', 'full_backup_day_of_week', 'full_backup_months',
+            name=_('Active Full Backup'),
+        ),
+        FieldSet(
+            'perform_health_check', 'health_check_kind',
+            InlineFields('health_check_weekly_time_after', 'health_check_weekly_time_before', label=_('Weekly Time')),
+            'health_check_weekly_days',
+            InlineFields('health_check_monthly_time_after', 'health_check_monthly_time_before', label=_('Monthly Time')),
+            'health_check_monthly_day_number_in_month', 'health_check_monthly_day_of_week',
+            'health_check_monthly_months',
+            name=_('Health Check'),
         ),
         FieldSet(
             'run_automatically',
@@ -110,31 +133,11 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
             name=_('Schedule Options: After Job'),
         ),
         FieldSet(
-            'transform_full_to_synthetic', 'transform_to_synthetic_full', 'transform_to_synthetic_kind',
-            'transform_to_synthetic_days', 'synthetic_full_day_number_in_month', 'synthetic_full_day_of_week',
-            'transform_to_synthetic_monthly',
-            name=_('Synthetic Full Backup'),
-        ),
-        FieldSet(
-            'enable_full_backup', 'full_backup_schedule_kind',
-            'full_backup_days', 'full_backup_day_number_in_month', 'full_backup_day_of_week', 'full_backup_months',
-            name=_('Active Full Backup'),
-        ),
-        FieldSet(
             'enable_gfs',
-            name=_('GFS Retention: Enabled'),
-        ),
-        FieldSet(
             'weekly_enabled', 'weekly_keep_backups_on_day_of_week',
-            name=_('GFS Retention: Weekly'),
-        ),
-        FieldSet(
             'monthly_enabled', 'monthly_keep_backups_week_of_month',
-            name=_('GFS Retention: Monthly'),
-        ),
-        FieldSet(
             'yearly_enabled', 'yearly_keep_backups_on_month_of_year',
-            name=_('GFS Retention: Yearly'),
+            name=_('GFS Retention'),
         ),
         FieldSet('tag', name=_('Tags')),
     )
@@ -260,25 +263,21 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     transform_to_synthetic_days = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobSyntheticFullDaysChoices,
-        widget=select_all_widget(),
         label=_('Synthetic Full Days of Week'),
     )
     synthetic_full_day_number_in_month = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobSyntheticFullWeekChoices,
-        widget=select_all_widget(),
         label=_('Synthetic Full Week of Month'),
     )
     synthetic_full_day_of_week = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobSyntheticFullDaysChoices,
-        widget=select_all_widget(),
         label=_('Synthetic Full Day of Week (Monthly)'),
     )
     transform_to_synthetic_monthly = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobSyntheticFullMonthChoices,
-        widget=select_all_widget(),
         label=_('Synthetic Full Months'),
     )
 
@@ -296,25 +295,21 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     full_backup_days = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobFullBackupDaysChoices,
-        widget=select_all_widget(),
         label=_('Full Backup Days'),
     )
     full_backup_day_number_in_month = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobFullBackupWeekChoices,
-        widget=select_all_widget(),
         label=_('Full Backup Week of Month'),
     )
     full_backup_day_of_week = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobFullBackupDaysChoices,
-        widget=select_all_widget(),
         label=_('Full Backup Day of Week (Monthly)'),
     )
     full_backup_months = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobFullBackupMonthChoices,
-        widget=select_all_widget(),
         label=_('Full Backup Months'),
     )
 
@@ -342,19 +337,16 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     weekly_keep_backups_on_day_of_week = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobGFSWeeklyDayChoices,
-        widget=select_all_widget(),
         label=_('GFS Weekly Day'),
     )
     monthly_keep_backups_week_of_month = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobGFSWeekOfMonthChoices,
-        widget=select_all_widget(),
         label=_('GFS Monthly Week'),
     )
     yearly_keep_backups_on_month_of_year = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobGFSMonthOfYearChoices,
-        widget=select_all_widget(),
         label=_('GFS Yearly Month'),
     )
 
@@ -377,7 +369,6 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     schedule_daily_days = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleDaysChoices,
-        widget=select_all_widget(),
         label=_('Daily Days'),
     )
     schedule_monthly_enabled = forms.MultipleChoiceField(
@@ -388,25 +379,21 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     schedule_monthly_day_of_week = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleMonthlyDayOfWeekChoices,
-        widget=select_all_widget(),
         label=_('Monthly Day of Week'),
     )
     schedule_monthly_day_number_in_month = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleMonthlyDayNumberInMonthChoices,
-        widget=select_all_widget(),
         label=_('Monthly Day number of Month'),
     )
     schedule_monthly_day_of_month = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleDayOfMonthChoices,
-        widget=select_all_widget(),
         label=_('Monthly Day of Month'),
     )
     schedule_monthly_months = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleMonthChoices,
-        widget=select_all_widget(),
         label=_('Monthly Months'),
     )
     schedule_periodically_enabled = forms.MultipleChoiceField(
@@ -422,7 +409,6 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_monday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Monday Schema Hours'),
     )
     schedule_periodically_monday_between_after = forms.TimeField(
@@ -438,7 +424,6 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_tuesday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Tuesday Schema Hours'),
     )
     schedule_periodically_tuesday_between_after = forms.TimeField(
@@ -454,7 +439,6 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_wednesday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Wednesday Schema Hours'),
     )
     schedule_periodically_wednesday_between_after = forms.TimeField(
@@ -470,7 +454,6 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_thursday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Thursday Schema Hours'),
     )
     schedule_periodically_thursday_between_after = forms.TimeField(
@@ -486,7 +469,6 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_friday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Friday Schema Hours'),
     )
     schedule_periodically_friday_between_after = forms.TimeField(
@@ -502,7 +484,6 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_saturday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Saturday Schema Hours'),
     )
     schedule_periodically_saturday_between_after = forms.TimeField(
@@ -518,7 +499,6 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
     schedule_periodically_sunday_schema = forms.MultipleChoiceField(
         required=False,
         choices=BackupJobScheduleHourChoices,
-        widget=select_all_widget(),
         label=_('Sunday Schema Hours'),
     )
     schedule_periodically_sunday_between_after = forms.TimeField(
@@ -542,4 +522,56 @@ class BackupJobFilterForm(NetBoxModelFilterSetForm):
         queryset=BackupJob.objects.all(),
         required=False,
         label=_('After Job'),
+    )
+
+    # Health check settings
+    perform_health_check = forms.MultipleChoiceField(
+        required=False,
+        choices=BackupJobPerformHealthCheckChoices,
+        label=_('Perform Health Check'),
+    )
+    health_check_kind = forms.MultipleChoiceField(
+        required=False,
+        choices=BackupJobHealthCheckKindChoices,
+        label=_('Health Check Kind'),
+    )
+    health_check_weekly_time_after = forms.TimeField(
+        required=False,
+        label=_('Weekly Time after:'),
+        widget=TimePicker(),
+    )
+    health_check_weekly_time_before = forms.TimeField(
+        required=False,
+        label=_('Weekly Time before:'),
+        widget=TimePicker(),
+    )
+    health_check_monthly_time_after = forms.TimeField(
+        required=False,
+        label=_('Monthly Time after:'),
+        widget=TimePicker(),
+    )
+    health_check_monthly_time_before = forms.TimeField(
+        required=False,
+        label=_('Monthly Time before:'),
+        widget=TimePicker(),
+    )
+    health_check_weekly_days = forms.MultipleChoiceField(
+        required=False,
+        choices=BackupJobHealthCheckDaysChoices,
+        label=_('Weekly Days'),
+    )
+    health_check_monthly_day_number_in_month = forms.MultipleChoiceField(
+        required=False,
+        choices=BackupJobHealthCheckMonthlyDayNumberInMonthChoices,
+        label=_('Monthly Day number of Month'),
+    )
+    health_check_monthly_day_of_week = forms.MultipleChoiceField(
+        required=False,
+        choices=BackupJobHealthCheckMonthlyDayOfWeekChoices,
+        label=_('Monthly Day of Week'),
+    )
+    health_check_monthly_months = forms.MultipleChoiceField(
+        required=False,
+        choices=BackupJobHealthCheckMonthChoices,
+        label=_('Monthly Months'),
     )

@@ -127,11 +127,11 @@ class BackupJobEnableSyntheticFullForReverseIncrementalChoices(ChoiceSet):
 class BackupJobSyntheticFullChoices(ChoiceSet):
     key = 'BackupJob.synthetic_full'
 
-    SYNTHETIC_FULL_DAILY = 'daily'
+    SYNTHETIC_FULL_WEEKLY = 'weekly'
     SYNTHETIC_FULL_MONTHLY = 'monthly'
 
     CHOICES = [
-        (SYNTHETIC_FULL_DAILY, _('Daily')),
+        (SYNTHETIC_FULL_WEEKLY, _('Weekly')),
         (SYNTHETIC_FULL_MONTHLY, _('Monthly')),
     ]
 
@@ -209,11 +209,11 @@ class BackupJobSyntheticFullMonthChoices(ChoiceSet):
 class BackupJobFullBackupScheduleKindChoices(ChoiceSet):
     key = 'BackupJob.full_backup_schedule_kind'
 
-    DAILY = 'daily'
+    WEEKLY = 'weekly'
     MONTHLY = 'monthly'
 
     CHOICES = [
-        (DAILY, _('Daily')),
+        (WEEKLY, _('Weekly')),
         (MONTHLY, _('Monthly')),
     ]
 
@@ -614,6 +614,126 @@ class BackupJobScheduleHourChoices(ChoiceSet):
     CHOICES = [(str(h), f'{h:02d}:00') for h in range(24)]
 
 
+#--- Health Check Settings ---#
+
+class BackupJobPerformHealthCheckChoices(ChoiceSet):
+    key = 'BackupJob.perform_health_check'
+
+    TRUE = 'true'
+    FALSE = 'false'
+
+    CHOICES = [
+        (TRUE, _('Enabled'), 'green'),
+        (FALSE, _('Disabled'), 'red'),
+    ]
+
+
+class BackupJobHealthCheckKindChoices(ChoiceSet):
+    key = 'BackupJob.health_check_kind'
+
+    WEEKLY = 'weekly'
+    MONTHLY = 'monthly'
+
+    CHOICES = [
+        (WEEKLY, _('Weekly')),
+        (MONTHLY, _('Monthly')),
+    ]
+
+
+class BackupJobHealthCheckDaysChoices(ChoiceSet):
+    key = 'BackupJob.health_check_days'
+
+    MONDAY = 'monday'
+    TUESDAY = 'tuesday'
+    WEDNESDAY = 'wednesday'
+    THURSDAY = 'thursday'
+    FRIDAY = 'friday'
+    SATURDAY = 'saturday'
+    SUNDAY = 'sunday'
+
+    CHOICES = [
+        (MONDAY, _('Monday'), 'green'),
+        (TUESDAY, _('Tuesday'), 'blue'),
+        (WEDNESDAY, _('Wednesday'), 'orange'),
+        (THURSDAY, _('Thursday'), 'purple'),
+        (FRIDAY, _('Friday'), 'red'),
+        (SATURDAY, _('Saturday'), 'yellow'),
+        (SUNDAY, _('Sunday'), 'gray'),
+    ]
+
+
+class BackupJobHealthCheckMonthlyDayNumberInMonthChoices(ChoiceSet):
+    key = 'BackupJob.health_check_monthly_day_number_in_month'
+
+    FIRST = 'first'
+    SECOND = 'second'
+    THIRD = 'third'
+    FOURTH = 'fourth'
+    LAST = 'last'
+
+    CHOICES = [
+        (FIRST, _('First'), 'green'),
+        (SECOND, _('Second'), 'blue'),
+        (THIRD, _('Third'), 'orange'),
+        (FOURTH, _('Fourth'), 'purple'),
+        (LAST, _('Last'), 'red'),
+    ]
+
+
+class BackupJobHealthCheckMonthlyDayOfWeekChoices(ChoiceSet):
+    key = 'BackupJob.health_check_monthly_day_of_week'
+
+    MONDAY = 'monday'
+    TUESDAY = 'tuesday'
+    WEDNESDAY = 'wednesday'
+    THURSDAY = 'thursday'
+    FRIDAY = 'friday'
+    SATURDAY = 'saturday'
+    SUNDAY = 'sunday'
+
+    CHOICES = [
+        (MONDAY, _('Monday'), 'green'),
+        (TUESDAY, _('Tuesday'), 'blue'),
+        (WEDNESDAY, _('Wednesday'), 'orange'),
+        (THURSDAY, _('Thursday'), 'purple'),
+        (FRIDAY, _('Friday'), 'red'),
+        (SATURDAY, _('Saturday'), 'yellow'),
+        (SUNDAY, _('Sunday'), 'gray'),
+    ]
+
+
+class BackupJobHealthCheckMonthChoices(ChoiceSet):
+    key = 'BackupJob.health_check_month'
+
+    JANUARY = 'january'
+    FEBRUARY = 'february'
+    MARCH = 'march'
+    APRIL = 'april'
+    MAY = 'may'
+    JUNE = 'june'
+    JULY = 'july'
+    AUGUST = 'august'
+    SEPTEMBER = 'september'
+    OCTOBER = 'october'
+    NOVEMBER = 'november'
+    DECEMBER = 'december'
+
+    CHOICES = [
+        (JANUARY, _('January')),
+        (FEBRUARY, _('February')),
+        (MARCH, _('March')),
+        (APRIL, _('April')),
+        (MAY, _('May')),
+        (JUNE, _('June')),
+        (JULY, _('July')),
+        (AUGUST, _('August')),
+        (SEPTEMBER, _('September')),
+        (OCTOBER, _('October')),
+        (NOVEMBER, _('November')),
+        (DECEMBER, _('December')),
+    ]
+
+
 #
 # BackupCopyJob
 #
@@ -697,6 +817,18 @@ class BackupCopyJobEnableDeletedVmDataRetentionChoices(ChoiceSet):
 
 class BackupCopyJobGFSEnableChoices(ChoiceSet):
     key = 'BackupCopyJob.gfs_enable'
+
+    TRUE = 'true'
+    FALSE = 'false'
+
+    CHOICES = [
+        (TRUE, _('Enabled'), 'green'),
+        (FALSE, _('Disabled'), 'red'),
+    ]
+
+
+class BackupCopyJobReadEntireRestorePointFromSourceChoices(ChoiceSet):
+    key = 'BackupCopyJob.read_entire_restore_point_from_source'
 
     TRUE = 'true'
     FALSE = 'false'

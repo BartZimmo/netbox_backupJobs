@@ -1,19 +1,100 @@
-# netbox_backupJobs
-This is a netbox plugin for keeping track of backup jobs
+# NetBox BackupJobs
 
-This plugin was developed to document backup jobs from Veeam Backup & Replication 13. The focus is on capturing the most important information about a backup job, such as retention and GFS (Grandfather-Father-Son) settings.
+A [NetBox](https://github.com/netbox-community/netbox) plugin to document backup jobs and backup copy jobs from Veeam Backup & Replication (developed against VBR 13).
 
-## Requirements
+The plugin records the most important settings of each job, such as schedule, retention and GFS (Grandfather-Father-Son) settings. It also links jobs to the NetBox virtual machines they protect, so you can see at a glance which jobs cover a VM.
 
-- NetBox >= 4.6.0
+## Compatibility
+
+| Plugin release | NetBox version  |
+|----------------|-----------------|
+| 0.1.0          | 4.7.4 – 4.7.x   |
+
+See [COMPATIBILITY.md](COMPATIBILITY.md) for the full matrix. NetBox requires Python 3.12 or later.
+
+## Installation
+
+1. Install the package into NetBox's virtual environment:
+
+   ```bash
+   source /opt/netbox/venv/bin/activate
+   pip install netbox-backupjobs
+   ```
+
+   To make sure the plugin is reinstalled when NetBox is upgraded, add it to NetBox's `local_requirements.txt`:
+
+   ```bash
+   echo netbox-backupjobs >> /opt/netbox/local_requirements.txt
+   ```
+
+2. Enable the plugin in `configuration.py`:
+
+   ```python
+   PLUGINS = [
+       'netbox_backupjobs',
+   ]
+   ```
+
+3. Apply the database migrations and collect the static files:
+
+   ```bash
+   cd /opt/netbox/netbox
+   python3 manage.py migrate netbox_backupjobs
+   python3 manage.py collectstatic --no-input
+   ```
+
+4. Restart NetBox:
+
+   ```bash
+   sudo systemctl restart netbox netbox-rq
+   ```
+
+## Configuration
+
+Settings are optional and go in `PLUGINS_CONFIG` in `configuration.py`:
+
+```python
+PLUGINS_CONFIG = {
+    'netbox_backupjobs': {
+        'top_level_menu': True,
+    },
+}
+```
+
+| Setting          | Default | Description |
+|------------------|---------|-------------|
+| `top_level_menu` | `True`  | Show the plugin as its own top-level "BackupJobs" menu. Set to `False` to list its items under the general "Plugins" menu instead. |
 
 ## Features
 
-- **Backup job tracking** — name, job type, platform (VMware, Hyper-V, ...), status, target, description and the original job creation time from the backup system.
-- **Virtual machine association** — link a backup job to one or more NetBox virtual machines. The linked VMs (and their count) are shown on the backup job, and a "Backup Jobs" column/tab is added to the virtual machine views so you can see which jobs a VM belongs to.
-- **Advanced job settings** — algorithm (incremental / reverse incremental), deduplication, storage encryption, and deleted VM data retention.
-- **Synthetic full backup settings** — schedule (daily/monthly), days of week, week of month and months.
-- **Active full backup settings** — schedule (daily/monthly), days of week, week of month and months.
-- **GFS (Grandfather-Father-Son) retention** — independent weekly, monthly and yearly retention schedules, each with their own retention period and scheduling day/week/month.
-- **Filtering** — filter backup jobs by any of the above, plus convenience filters such as "Has virtual machines" and "Has powered off virtual machines".
-- **Global search** — backup jobs are indexed by name and by the names of their linked virtual machines, so searching for a VM also surfaces the backup job it belongs to.
+### Backup jobs
+
+- **General**: name, job type, platform (VMware, Hyper-V, object storage), status, target, description, backup server (name and IP address), last backup result, and the original creation time and last backup end time from the backup system.
+- **Virtual machines**: link a job to one or more NetBox virtual machines. The job shows its VMs and their count in a separate tab. Every virtual machine gets a **Backup Jobs** tab that lists the jobs it belongs to.
+- **Retention**: restore points or days to keep, and retention of deleted VM data.
+- **Storage settings**: deduplication and storage encryption.
+- **Schedule**: daily, monthly, periodically (with a per-day hourly schema) or after another job.
+- **Synthetic full and active full backups**: days of the week and months.
+- **Health check**: weekly or monthly, with its own time and days or months.
+- **GFS retention**: separate weekly, monthly and yearly retention, each with its own retention period and day, week or month.
+
+### Backup copy jobs
+
+- **General**: copy mode (immediate or periodic), data transfer mode (direct or through WAN accelerators), status, target, backup server and last result.
+- **Source jobs**: link a copy job to the backup jobs it copies. Each backup job shows its copy jobs in a separate tab.
+- **Retention, storage and GFS settings**: the same options as backup jobs, plus transaction log copy and reading the entire restore point from the source.
+- **Transfer window**: continuously, or by a per-day hourly schema.
+- **Schedule**: daily, monthly, periodically or after another job.
+
+### General
+
+- **Bulk import, edit and delete** for both job types. Bulk import accepts CSV, JSON and YAML.
+- **Filtering** on most fields, plus extra filters such as "Has virtual machines" and "Has powered off virtual machines".
+- **Global search**: backup jobs are indexed by name and by the names of their virtual machines, so searching for a VM name also finds the backup jobs it belongs to.
+- **Tags, custom fields, journal and change log**, like other NetBox objects.
+- **REST API**: available at `/api/plugins/backupjobs/backupjobs/` and `/api/plugins/backupjobs/backupcopyjobs/`.
+- **GraphQL**: query `backup_job`, `backup_job_list`, `backup_copy_job` and `backup_copy_job_list`, including the linked virtual machines, copy jobs and backup server IP.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
